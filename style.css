@@ -87,6 +87,8 @@ header { color: var(--fg2); }
 #wx-now { display: flex; align-items: center; gap: .3em; font-size: 1.5em; }
 #wx-now b { font: 600 1.2em/1 "Barlow Condensed", sans-serif; }
 #wx-day { display: flex; align-items: center; gap: 1em; color: var(--fg2); }
+/* thin rule: left = here, now; right = commute town, today */
+#wx-day:not(:empty) { padding-left: 1em; border-left: 1px solid color-mix(in srgb, var(--fg2) 45%, transparent); }
 #wx-day span { display: flex; align-items: center; gap: .2em; }
 #wx-day .ic { width: 1.1em; height: 1.1em; }
 #wx-hours { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); text-align: center; }

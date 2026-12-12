@@ -1,5 +1,5 @@
 // Caches the app so it opens without a connection. Bump VERSION when any file changes.
-const VERSION = 'v8';
+const VERSION = 'v9';
 const FILES = [
   './', 'index.html', 'style.css', 'clock.js', 'weather.js', 'manifest.webmanifest',
   'fonts/barlow-condensed-600.woff2', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
