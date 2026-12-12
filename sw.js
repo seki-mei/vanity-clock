@@ -1,5 +1,5 @@
 // Caches the app so it opens without a connection. Bump VERSION when any file changes.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const FILES = [
   './', 'index.html', 'style.css', 'clock.js', 'manifest.webmanifest',
   'fonts/barlow-condensed-600.woff2', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
