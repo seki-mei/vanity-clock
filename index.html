@@ -21,7 +21,21 @@
     <div id="hm"><span id="h">--</span><span id="colon">:</span><span id="m">--</span></div>
     <div id="sec"><i></i></div>
   </div>
+  <footer id="wx" hidden>
+    <div id="wx-top"><span id="wx-now"></span><span id="wx-day"></span></div>
+    <div id="wx-hours"></div>
+    <small id="wx-age"></small>
+  </footer>
 </main>
+<dialog id="set">
+  <h2>天気の場所</h2>
+  <p>今日の予報: <b id="set-town"></b></p>
+  <form id="set-form"><input id="set-q" type="search" placeholder="町の名前" autocomplete="off" enterkeyhint="search"><button>検索</button></form>
+  <ul id="set-results"></ul>
+  <div class="row"><button type="button" id="set-clear">現在地を使う</button><button type="button" id="set-close">閉じる</button></div>
+  <p class="credit">現在の天気は現在地。天気データ: Open-Meteo.com (CC BY 4.0)</p>
+</dialog>
 <script src="clock.js"></script>
+<script src="weather.js"></script>
 </body>
 </html>
