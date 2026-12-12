@@ -101,7 +101,7 @@ function render() {
   if (!now && !today) {
     wx.className = 'empty';
     $('#wx-now').innerHTML = '';
-    $('#wx-day').textContent = '長押しで天気設定';      // long-press to set up weather
+    $('#wx-day').textContent = 'Long-press here to set up weather';
     $('#wx-hours').innerHTML = '';
     $('#wx-age').textContent = '';
     return;
@@ -123,7 +123,7 @@ function render() {
 const dlg = $('#set');
 function openSettings() {
   const town = store.get('town');
-  $('#set-town').textContent = town ? town.name : '未設定（現在地を使用）';   // not set (using current location)
+  $('#set-town').textContent = town ? town.name : 'not set (using current location)';
   $('#set-results').innerHTML = '';
   $('#set-q').value = '';
   dlg.showModal();
@@ -140,13 +140,13 @@ $('#set-form').addEventListener('submit', async e => {
   if (!q) return;
   $('#set-results').innerHTML = '<li>…</li>';
   try {
-    const d = await getJSON(`${GEO}?name=${encodeURIComponent(q)}&count=6&language=ja&format=json`);
+    const d = await getJSON(`${GEO}?name=${encodeURIComponent(q)}&count=6&language=en&format=json`);
     results = d.results || [];
     $('#set-results').innerHTML = results.length
-      ? results.map((r, i) => `<li><button type="button" data-i="${i}">${esc(r.name)}<small>${esc([r.admin1, r.country].filter(Boolean).join('、'))}</small></button></li>`).join('')
-      : '<li>見つかりません</li>';                                        // not found
+      ? results.map((r, i) => `<li><button type="button" data-i="${i}">${esc(r.name)}<small>${esc([r.admin1, r.country].filter(Boolean).join(', '))}</small></button></li>`).join('')
+      : '<li>No town found</li>';
   } catch {
-    $('#set-results').innerHTML = '<li>接続できません</li>';               // can't connect
+    $('#set-results').innerHTML = '<li>Can\'t connect</li>';
   }
 });
 $('#set-results').addEventListener('click', e => {
