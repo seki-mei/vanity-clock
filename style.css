@@ -43,6 +43,7 @@ header { color: var(--fg2); }
   justify-items: center;
   font: 600 1em/.82 "Barlow Condensed", sans-serif;
   font-variant-numeric: tabular-nums;
+  padding-bottom: 10dvh; /* sit a little above the middle */
 }
 
 #hm { display: flex; align-items: baseline; font-size: min(36vw, 70vh); }
@@ -63,4 +64,5 @@ header { color: var(--fg2); }
   #hm { flex-direction: column; align-items: center; font-size: min(72vw, 40vh); }
   #colon { display: none; }
   #m { margin-top: .06em; }
+  #clock { padding-bottom: 16dvh; }
 }
