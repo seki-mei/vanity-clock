@@ -1,9 +1,7 @@
-/* Weather strip under the clock (upright phone only).
-   - Now:   current conditions at the phone's location.
-   - Today: high/low, highest rain chance and 09–18 forecast for the commute town
-            (or the phone's location until a town is set).
+/* Weather strip under the clock (upright phone only), all for one chosen town:
+   now, today's low/high, highest rain chance and the 09–18 forecast.
    Data: Open-Meteo (https://open-meteo.com), CC BY 4.0, no API key.
-   The location and the town are stored only in this browser's localStorage. */
+   The town is stored only in this browser's localStorage. */
 {
 const $ = s => document.querySelector(s);
 const API = 'https://api.open-meteo.com/v1/forecast';
@@ -56,37 +54,25 @@ async function getJSON(url) {
   return r.json();
 }
 
-function here() {
-  return new Promise(res => {
-    if (!navigator.geolocation) return res(store.get('here'));
-    navigator.geolocation.getCurrentPosition(
-      p => { const h = { lat: round(p.coords.latitude), lon: round(p.coords.longitude) }; store.set('here', h); res(h); },
-      () => res(store.get('here')),
-      { maximumAge: REFRESH, timeout: 15e3 },
-    );
-  });
-}
-
 async function refresh() {
-  const pos = await here();
-  const town = store.get('town') || pos;
-  const cache = store.get('wx') || {};
-  const jobs = [];
-  if (pos) jobs.push(getJSON(`${API}?latitude=${pos.lat}&longitude=${pos.lon}&current=temperature_2m,weather_code,is_day&timezone=auto`)
-    .then(d => { cache.now = { t: d.current.temperature_2m, code: d.current.weather_code, day: d.current.is_day, at: Date.now() }; }));
-  if (town) jobs.push(getJSON(`${API}?latitude=${town.lat}&longitude=${town.lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=temperature_2m,weather_code,is_day&timezone=auto&forecast_days=1`)
-    .then(d => {
-      const hours = HOURS.map(h => {
-        const i = d.hourly.time.findIndex(t => +t.slice(11, 13) === h);
-        return i < 0 ? null : { h, t: d.hourly.temperature_2m[i], code: d.hourly.weather_code[i], day: d.hourly.is_day[i] };
-      }).filter(Boolean);
-      cache.day = {
-        date: d.daily.time[0], hi: d.daily.temperature_2m_max[0], lo: d.daily.temperature_2m_min[0],
-        rain: d.daily.precipitation_probability_max[0], hours, at: Date.now(),
-      };
-    }));
-  await Promise.allSettled(jobs);
-  store.set('wx', cache);
+  const town = store.get('town');
+  if (!town) { store.set('wx', null); return render(); }
+  try {
+    const d = await getJSON(`${API}?latitude=${town.lat}&longitude=${town.lon}`
+      + '&current=temperature_2m,weather_code,is_day'
+      + '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max'
+      + '&hourly=temperature_2m,weather_code,is_day&timezone=auto&forecast_days=1');
+    const hours = HOURS.map(h => {
+      const i = d.hourly.time.findIndex(t => +t.slice(11, 13) === h);
+      return i < 0 ? null : { h, t: d.hourly.temperature_2m[i], code: d.hourly.weather_code[i], day: d.hourly.is_day[i] };
+    }).filter(Boolean);
+    store.set('wx', {
+      at: Date.now(), date: d.daily.time[0],
+      now: { t: d.current.temperature_2m, code: d.current.weather_code, day: d.current.is_day },
+      hi: d.daily.temperature_2m_max[0], lo: d.daily.temperature_2m_min[0],
+      rain: d.daily.precipitation_probability_max[0], hours,
+    });
+  } catch {}                                            // offline: keep showing the last data
   render();
 }
 
@@ -94,36 +80,32 @@ async function refresh() {
 const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 function render() {
-  const { now, day } = store.get('wx') || {};
   const wx = $('#wx');
-  const today = day && day.date === todayStr() ? day : null;
+  const d = store.get('wx');
+  const ok = d && d.date === todayStr();
   wx.hidden = false;
-  if (!now && !today) {
-    wx.className = 'empty';
+  wx.className = !ok ? 'empty' : Date.now() - d.at > STALE ? 'stale' : '';
+  if (!ok) {
     $('#wx-now').innerHTML = '';
-    $('#wx-day').textContent = 'Long-press here to set up weather';
+    $('#wx-day').textContent = store.get('town') ? '' : 'Long-press here to set up weather';
     $('#wx-hours').innerHTML = '';
     $('#wx-age').textContent = '';
     return;
   }
-  const oldest = Math.min(now?.at ?? Infinity, today?.at ?? Infinity);
-  const stale = Date.now() - oldest > STALE;
-  wx.className = stale ? 'stale' : '';
-  $('#wx-now').innerHTML = now ? icon(now.code, now.day) + `<b>${deg(now.t)}</b>` : '';
-  $('#wx-day').innerHTML = today
-    ? `<span>${deg(today.lo)} / ${deg(today.hi)}</span><span>${UMBRELLA}${today.rain ?? 0}%</span>` : '';
+  $('#wx-now').innerHTML = icon(d.now.code, d.now.day) + `<b>${deg(d.now.t)}</b>`;
+  $('#wx-day').innerHTML = `<span>${deg(d.lo)} / ${deg(d.hi)}</span><span>${UMBRELLA}${d.rain ?? 0}%</span>`;
   const h = new Date().getHours();
-  $('#wx-hours').innerHTML = today ? today.hours.map(x =>
-    `<div class="${x.h + 2 < h ? 'past' : ''}"><small>${x.h}</small>${icon(x.code, x.day)}<span>${deg(x.t)}</span></div>`).join('') : '';
-  const t = new Date(oldest);
-  $('#wx-age').textContent = stale ? `${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}時点` : '';
+  $('#wx-hours').innerHTML = d.hours.map(x =>
+    `<div class="${x.h + 2 < h ? 'past' : ''}"><small>${x.h}</small>${icon(x.code, x.day)}<span>${deg(x.t)}</span></div>`).join('');
+  const t = new Date(d.at);
+  $('#wx-age').textContent = wx.className === 'stale' ? `${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}時点` : '';
 }
 
 /* ---- settings: long-press the strip ---- */
 const dlg = $('#set');
 function openSettings() {
   const town = store.get('town');
-  $('#set-town').textContent = town ? town.name : 'not set (using current location)';
+  $('#set-town').textContent = town ? town.name : 'not set';
   $('#set-results').innerHTML = '';
   $('#set-q').value = '';
   dlg.showModal();
@@ -157,17 +139,17 @@ $('#set-results').addEventListener('click', e => {
   dlg.close();
   refresh();
 });
-$('#set-clear').addEventListener('click', () => { store.set('town', null); dlg.close(); refresh(); });
 $('#set-close').addEventListener('click', () => dlg.close());
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
 /* ---- schedule ---- */
+store.set('here', null);                               // drop the location older versions saved
 render();
 refresh();
 setInterval(refresh, REFRESH);
 setInterval(render, 60e3);                              // dim past hours, mark stale data
 document.addEventListener('visibilitychange', () => {
-  const at = store.get('wx')?.now?.at ?? 0;
+  const at = store.get('wx')?.at ?? 0;
   if (document.visibilityState === 'visible' && Date.now() - at > REFRESH) refresh();
 });
 }
