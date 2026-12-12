@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>vanity-clock</title>
+<meta name="claude:search" content="vanity-clock: a minimal full-screen 24-hour clock for a phone with huge digits and a Japanese-style date, which tries to keep the screen awake. Gruvbox colours, dark or light. Like a digital desk clock or a kiosk clock.">
+<meta name="description" content="A minimal full-screen 24-hour clock that keeps the phone screen on.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Noto+Sans+JP:wght@500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="main" title="Tap for full screen">
+  <header>
+    <span id="date"></span>
+    <button id="awake" type="button"></button>
+  </header>
+  <div id="clock">
+    <div id="hm"><span id="h">--</span><span id="colon">:</span><span id="m">--</span></div>
+    <div id="sec"><i></i></div>
+  </div>
+</main>
+<script src="clock.js"></script>
+</body>
+</html>
