@@ -18,8 +18,7 @@ setInterval(tick, 500);
    1. Screen Wake Lock API.
    2. Where it is missing or blocked (e.g. inside a sandboxed iframe), play a tiny
       looping video with a silent audio track; browsers keep the display on while it plays.
-      Starting it needs a tap. */
-let mode = '';      // 'lock' | 'video' | ''
+      Starting it may need a tap, so any tap retries. */
 let lock = null;
 let video = null;
 
@@ -28,15 +27,9 @@ async function keepAwake() {
   if (lock && !lock.released) return;
   try {
     lock = await navigator.wakeLock.request('screen');
-    lock.addEventListener('release', () => { if (mode === 'lock') setMode(''); });
-    return setMode('lock');
+    return;
   } catch {}
-  try {
-    await playVideo();
-    setMode('video');
-  } catch {
-    setMode('');
-  }
+  try { await playVideo(); } catch {}
 }
 
 async function playVideo() {
@@ -68,22 +61,7 @@ function makeVideo() {
   return v;
 }
 
-function setMode(m) {
-  mode = m;
-  const b = $('#awake');
-  b.className = mode ? '' : 'off';
-  b.textContent = { lock: '画面ON', video: '画面ON*', '': 'タップで画面ON' }[mode];
-}
-
-/* ---- input ---- */
-$('#awake').addEventListener('click', e => { e.stopPropagation(); keepAwake(); });
-$('#main').addEventListener('click', async () => {
-  if (!mode) keepAwake();
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await document.documentElement.requestFullscreen();
-  } catch {}
-});
+document.addEventListener('click', keepAwake);
 document.addEventListener('visibilitychange', keepAwake);
 
 keepAwake();
