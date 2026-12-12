@@ -66,6 +66,21 @@ document.addEventListener('visibilitychange', keepAwake);
 
 keepAwake();
 
+/* ---- back button ----
+   In the installed app, Back can lead to an empty page left before the app loaded.
+   Keep one extra history entry on top of the clock; Back pops it, and we try to close
+   the app, or else stay on the clock. Browsers may ignore entries added before the
+   first tap, so the entry is added again after a tap. */
+function guardBack() {
+  if (!history.state?.guard) history.pushState({ guard: true }, '');
+}
+addEventListener('popstate', () => {
+  window.close();
+  guardBack();
+});
+guardBack();
+document.addEventListener('click', guardBack);
+
 /* ---- offline / installable app ---- */
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
