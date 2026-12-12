@@ -87,4 +87,7 @@ $('#main').addEventListener('click', async () => {
 document.addEventListener('visibilitychange', keepAwake);
 
 keepAwake();
+
+/* ---- offline / installable app ---- */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

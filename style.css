@@ -1,3 +1,10 @@
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/barlow-condensed-600.woff2) format("woff2");
+}
+
 :root {
   color-scheme: light dark;
   /* gruvbox: light / dark */
@@ -15,7 +22,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: 500 18px/1.4 "Noto Sans JP", system-ui, sans-serif;
+  font: 500 18px/1.4 system-ui, sans-serif;
   overflow: hidden;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
